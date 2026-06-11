@@ -7,8 +7,30 @@ name: Step Duration Regression
 on:
   workflow_dispatch:
   pull_request:
+    paths-ignore:
+      - ".github/workflows/**"
+      - ".github/actions/**"
+      - ".github/scripts/**"
+      - ".github/actionlint.y*ml"
+      - ".github/ghalint.y*ml"
+      - ".github/zizmor.y*ml"
+      - ".pinact.y*ml"
+      - "renovate.json"
+      - "renovate.json5"
+      - "zizmor.y*ml"
   push:
     branches: [main]
+    paths-ignore:
+      - ".github/workflows/**"
+      - ".github/actions/**"
+      - ".github/scripts/**"
+      - ".github/actionlint.y*ml"
+      - ".github/ghalint.y*ml"
+      - ".github/zizmor.y*ml"
+      - ".pinact.y*ml"
+      - "renovate.json"
+      - "renovate.json5"
+      - "zizmor.y*ml"
   schedule:
     - cron: "17 6 * * *"
 
@@ -20,9 +42,14 @@ jobs:
   exercise-action:
     name: Run build with setup-docker-builder
     runs-on: blacksmith
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
 
       - name: ${{ env.SETUP_STEP_NAME }}
         uses: ./
@@ -42,6 +69,7 @@ jobs:
     needs: exercise-action
     if: always()
     runs-on: blacksmith
+    timeout-minutes: 10
     permissions:
       actions: read
       contents: read

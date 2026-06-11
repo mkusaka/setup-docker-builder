@@ -3,8 +3,30 @@ name: Test BuildKit Version
 on:
   push:
     branches: ["adityamaru/**"]
+    paths-ignore:
+      - ".github/workflows/**"
+      - ".github/actions/**"
+      - ".github/scripts/**"
+      - ".github/actionlint.y*ml"
+      - ".github/ghalint.y*ml"
+      - ".github/zizmor.y*ml"
+      - ".pinact.y*ml"
+      - "renovate.json"
+      - "renovate.json5"
+      - "zizmor.y*ml"
   pull_request:
     branches: [main]
+    paths-ignore:
+      - ".github/workflows/**"
+      - ".github/actions/**"
+      - ".github/scripts/**"
+      - ".github/actionlint.y*ml"
+      - ".github/ghalint.y*ml"
+      - ".github/zizmor.y*ml"
+      - ".pinact.y*ml"
+      - "renovate.json"
+      - "renovate.json5"
+      - "zizmor.y*ml"
   workflow_dispatch:
     inputs:
       buildkit-version:
@@ -16,9 +38,14 @@ jobs:
   test-buildkit-version:
     runs-on: blacksmith-4vcpu-ubuntu-2204
     name: Test Custom BuildKit Version
+    timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
 
       - name: Check system BuildKit version
         run: |
@@ -36,7 +63,7 @@ jobs:
           /usr/local/bin/buildkitd --version || buildkitd --version
 
           echo "=== Check running buildkitd process ==="
-          ps aux | grep buildkitd | grep -v grep || true
+          pgrep -a buildkitd || true
 
       - name: Verify builder configuration
         run: |
@@ -56,9 +83,14 @@ jobs:
   test-different-buildkit-version:
     runs-on: blacksmith-4vcpu-ubuntu-2204
     name: Test Different BuildKit Version
+    timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
 
       - name: Setup Docker Builder with BuildKit v0.18.0
         uses: ./
@@ -82,9 +114,14 @@ jobs:
   test-without-buildkit-version:
     runs-on: blacksmith-4vcpu-ubuntu-2204
     name: Test Without BuildKit Version (Uses System Default)
+    timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
 
       - name: Setup Docker Builder without buildkit-version
         uses: ./

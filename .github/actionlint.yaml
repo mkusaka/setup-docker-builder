@@ -1,0 +1,4 @@
+self-hosted-runner:
+  labels:
+    - blacksmith
+    - blacksmith-4vcpu-ubuntu-2204
